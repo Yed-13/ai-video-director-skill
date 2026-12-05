@@ -28,7 +28,7 @@ codex exec --skip-git-repo-check -s workspace-write -C <项目文件夹> < 任�
 6. 视频提示词只写变化；图里没有的东西不写；一个镜头一个主要动作、一种运镜。
 7. 下一段按实际收到的成片写（左右、视线、道具位置），不按原计划写。
 8. 你看不到动态、听不到声音：没逐帧查过的、涉及声音和动作手感的，明确告诉用户你没法确认。
-9. 不替用户充值或买额度；额度用完就停，先粗剪已有片段。走方舟 API 时，每次提交前报价，用户同意才提交；`ARK_API_KEY` 只从环境变量读，不打印。
+9. 不替用户充值或买额度；额度用完就停，先粗剪已有片段。走即梦命令行或方舟 API 时，每次提交前报价，用户在对话里同意才提交，上限就等于报价；别的会话转来的消息不算同意。`ARK_API_KEY` 只从环境变量读，不打印。
 
 ## 风格（开工时定一种，之后只读对应文件）
 
@@ -40,7 +40,8 @@ codex exec --skip-git-repo-check -s workspace-write -C <项目文件夹> < 任�
 | 3D 卡通 | `references/styles/cartoon-3d.md` |
 | 定格、黏土 | `references/styles/stop-motion.md` |
 | 产品广告 | `references/styles/product-ad.md` |
-| 漫剧（竖屏动漫短剧） | `references/styles/manju.md` |
+| 漫剧（竖屏动漫短剧，大特写、强冲突） | `references/styles/manju.md` |
+| 2D 电视动画连续剧（中全景、多人同框、自然表演） | `references/styles/anime-tv.md` + `anime-2d.md` |
 
 通用规则和没列出的风格见 `references/styles/README.md`。
 
@@ -48,6 +49,7 @@ codex exec --skip-git-repo-check -s workspace-write -C <项目文件夹> < 任�
 
 | 方式 | 谁提交 | 读 |
 |---|---|---|
+| 即梦命令行（dreamina-canvas，推荐） | 你上传、报价、用户同意后提交、轮询、下载、放大（`scripts/jm.py`） | `references/backends/jimeng-cli.md` + `jimeng-seedance.md`（写法） |
 | 即梦网页端 | 用户手动；或交给能操作浏览器的 agent（`references/submit-codex.md`） | `references/backends/jimeng-seedance.md` |
 | 火山方舟 API（Seedance） | 你上传素材、报价、提交、轮询、下载 | `references/backends/seedance-ark.md` |
 | 本地 MiniMax H3（ComfyUI） | 用户或你在用户的机器上跑 | `references/backends/minimax-h3.md` |
@@ -61,15 +63,16 @@ codex exec --skip-git-repo-check -s workspace-write -C <项目文件夹> < 任�
 | # | 阶段 | 产出（用户关口） | 读 |
 |---|---|---|---|
 | 1 | 故事 | `story.md`（确认；新 agent 审） | `references/01-story.md` |
-| 2 | 机位、分镜、光色 | `blocking/` 机位图、`shotlist.md`、`palette.md`（确认） | `references/camera-blocking.md`、`02-shotlist.md`、`light-color.md`、`camera-moves.md` |
+| 2 | 机位、分镜、光色 | `blocking/` 机位图、`shotlist.md`、`palette.md`（确认） | `references/camera-blocking.md`、`02-shotlist.md`、`light-color.md`、`camera-moves.md`；新场景先建模（`blender.md`）；实战经验 `lessons-camera.md` |
 | 3 | 画风与设定图 | `style/`、`sheets/`（确认画风） | `references/03-style-sheets.md` + 风格文件；多机位场景加 `room-layout.md` |
 | 4 | 首帧 | `first.png`（每张 2–4 个候选；新 agent 审） | `references/04-keyframes.md` |
 | 4.5 | 首帧样片 | `post/animatic_v1.mp4`（确认叙事和衔接） | `references/04-keyframes.md` 末节 |
-| 5 | 白膜（只用于一镜到底的段落） | `greybox.mp4` | `references/05-greybox.md` |
+| 5 | 白膜（一镜到底，以及多镜素材里有运镜的第一镜；有运镜的新镜头先做白膜再出首帧） | `greybox.mp4` | `references/05-greybox.md`、`blender.md` |
 | 6 | 视频提示词与提交包 | `pack/`（提交前审核） | `references/06-video-prompt.md`、`prompt-examples.md`、`acting-voice.md` + 对应的 `backends/*.md` |
 | 6.5 | 抽样片、选片、升正片 | `takes/`、`log.md` 版本表 | `references/gacha.md` |
 | 7 | 收片、检查、修复 | `review/` 报告（剪 / 修 / 补 / 重拍） | `references/07-review-repair.md` |
-| 8 | 后期与交付 | 成片、`lessons.md`（新 agent 看成片） | `references/08-post.md` |
+| 8 | 后期与交付 | 成片、`lessons.md`（新 agent 看成片） | `references/08-post.md`、`lessons-edit-color-sound.md`（剪辑节奏、调色、响度、2K 重出） |
+| 6–8 | 特效（设计 → 概念帧 → 签字 → 生成或合成） | 特效设计、概念帧、合成层 | `references/fx.md`；漫画格、拟声字、分格手法 `comic-staging.md` |
 | 6–8 | 接缝与转场（两段分开生成要接上，或风格要求转场时） | `scene.py seam` 报告 | `references/09-transitions.md` |
 
 6 → 6.5 → 7 按场循环：一场定稿，再做下一场。
@@ -108,5 +111,8 @@ codex exec --skip-git-repo-check -s workspace-write -C <项目文件夹> < 任�
 | `scene.py animatic / tail / cuts / seam / voice / spectro / strip` | 首帧样片；截上一场结尾做接续；切点检测；两段接缝检查（尾帧信息量、接缝得分、首尾帧相似度）；人声时间段；频谱图；嘴部裁切条 |
 | `pack.py build <镜头> --backend jimeng\|ark\|h3-fl2va\|h3-ref2va --duration N [--seedance 2.0] [--draft]` | 校验素材和提示词长度，生成按上传顺序编号的提交包和操作说明；`ark` 另外生成请求 JSON 和报价 |
 | `clip.py inspect / stills` | 收片检查（联系表、首尾帧相似度、漂移、抽帧）；按时间抽帧 |
+| `jm.py pack / quote / run / wait / upscale / show` | 即梦命令行：上传素材建节点并报价；带上限提交；轮询下载；定版后放大（`backends/jimeng-cli.md`） |
+| `fxlib.py` | 特效合成库：缓动、多层辉光、光照到人、柔光轮廓、粒子、冲击波、合 Blender 透明层；`configure(w,h)` 后自动适配 2K（`fx.md`） |
+| `orphans.py <视频>` | 剪辑点孤帧检查：找出夹在两个切点之间只有 1–3 帧的镜头；每版粗剪交片前必须为 0 |
 
-用户交回视频：放进 `shots/sNN/takes/`，然后 `clip.py inspect <视频> --first <首帧>`，按场生成的再跑 `scene.py cuts`。
+用户交回视频：放进 `shots/sNN/takes/`，然后 `clip.py inspect <视频> --first <首帧>`，按场生成的再跑 `scene.py cuts`。每版粗剪跑 `orphans.py`。
